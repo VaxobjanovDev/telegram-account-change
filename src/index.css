@@ -1,0 +1,86 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-studio: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-tg: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-studio);
+    overflow: hidden;
+  }
+}
+
+.tg-font {
+  font-family: var(--font-tg);
+}
+
+/* Studio gradient matching welcome messages.mp4 */
+.studio-backdrop {
+  background:
+    radial-gradient(circle at 12% 24%, rgba(255, 196, 28, 0.96) 0%, rgba(255, 196, 28, 0) 54%),
+    radial-gradient(circle at 86% 22%, rgba(34, 197, 94, 0.92) 0%, rgba(34, 197, 94, 0) 56%),
+    radial-gradient(circle at 80% 85%, rgba(22, 163, 74, 0.96) 0%, rgba(22, 163, 74, 0) 55%),
+    radial-gradient(circle at 22% 84%, rgba(234, 179, 8, 0.95) 0%, rgba(234, 179, 8, 0) 58%),
+    linear-gradient(122deg, #f59e0b 0%, #eab308 32%, #84cc16 64%, #22c55e 100%);
+  position: relative;
+}
+
+.studio-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: -12%;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(255, 224, 102, 0.36) 0%, transparent 45%),
+    radial-gradient(circle at 72% 62%, rgba(74, 222, 128, 0.32) 0%, transparent 48%);
+  animation: studioFloat 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes studioFloat {
+  0% {
+    transform: translate3d(-1.5%, -1%, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(1.5%, 1.2%, 0) scale(1.04);
+  }
+}
+
+/* Hide scrollbars cleanly inside simulated phone screen */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Metallic Cosmic Orange bezel finish like welcome messages.mp4 */
+.iphone-titanium-frame {
+  background: linear-gradient(
+    145deg,
+    #f09b4a 0%,
+    #cc651c 22%,
+    #e88a36 48%,
+    #b65310 74%,
+    #e68e3d 100%
+  );
+  box-shadow:
+    0 34px 80px -18px rgba(0, 0, 0, 0.42),
+    0 14px 32px -12px rgba(0, 0, 0, 0.28),
+    inset 0 1.5px 2px rgba(255, 232, 198, 0.72),
+    inset 0 -1.5px 2px rgba(105, 42, 4, 0.65);
+}
+
+.iphone-inner-bezel {
+  background: #0a0a0c;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.08),
+    0 0 0 1px rgba(0, 0, 0, 0.65);
+}
