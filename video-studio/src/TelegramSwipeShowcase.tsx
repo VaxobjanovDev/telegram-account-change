@@ -64,7 +64,7 @@ const ChatListLayer: React.FC<{
         transform: `translateY(${translateY}px)`,
       }}
     >
-      {/* Top App Bar: clean Telegram title + 3-dot icon */}
+      {/* Top App Bar: clean Telegram title + Search & 3-dot icons (matching native Telegram) */}
       <div
         style={{
           display: 'flex',
@@ -84,25 +84,9 @@ const ChatListLayer: React.FC<{
         >
           Telegram
         </span>
-        <MoreVertical size={19} color={dark ? '#E5E7EB' : '#1F2937'} />
-      </div>
-
-      {/* Search Pill */}
-      <div style={{ padding: '0 14px 8px', flexShrink: 0 }}>
-        <div
-          style={{
-            height: 40,
-            borderRadius: 9999,
-            backgroundColor: dark ? '#222428' : '#F2F3F5',
-            color: dark ? '#8E959E' : '#7E858E',
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            padding: '0 14px',
-          }}
-        >
-          <Search size={16} strokeWidth={2} />
-          <span style={{ fontSize: 14, fontWeight: 400 }}>Search Chats</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          <Search size={19} strokeWidth={2} color={dark ? '#E5E7EB' : '#1F2937'} />
+          <MoreVertical size={19} color={dark ? '#E5E7EB' : '#1F2937'} />
         </div>
       </div>
 
@@ -341,21 +325,23 @@ export const TelegramSwipeShowcase: React.FC<ShowcaseProps> = ({ dark }) => {
   const smooth = Easing.bezier(0.22, 1, 0.36, 1)
   const clamp = { extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const }
 
-  // 1. Camera Zoom IN / OUT across 3 accounts (840 frames = 14s @ 60fps)
-  // Beat 1 (0..48): Full phone WITH titles visible
-  // Beat 2 (48..96): Camera zooms IN onto nav bar WHILE titles are still visible
-  // Beat 3 (104..142): Titles hide in zoomed-in view, icons grow larger
-  // Beat 4 (150..210): Swipe UP #1 (Personal -> Work Studio)
-  // Beat 5 (216..312): Zoom OUT to show Work Studio
-  // Beat 6 (312..426): Zoom IN -> Swipe UP #2 (Work Studio -> Media Hub) -> Zoom OUT (426..522)
-  // Beat 7 (522..714): Zoom IN -> Swipe DOWN #1 (Media Hub -> Work Studio) -> Swipe DOWN #2 (Work Studio -> Personal)
-  // Beat 8 (714..840): Zoom OUT to show Personal restored
+  // 1. Camera Zoom IN / OUT (900 frames = 15s @ 60fps, within <= 30s requirement)
+  // Phase 1 — Focus on Title Hide:
+  //   Beat 1 (0..48): Full phone WITH titles visible
+  //   Beat 2 (48..102): Camera zooms IN dead-center onto nav bar WHILE titles are still visible
+  //   Beat 3 (118..158): Titles smoothly collapse in zoomed-in center view, icons enlarge -> hold (158..182)
+  // Phase 2 — Focus on Account Switching:
+  //   Beat 4 (182..260): Focus shifts slightly onto Profile tab -> Swipe UP #1 (Personal -> Work Studio)
+  //   Beat 5 (254..350): Zoom OUT to showcase Work Studio
+  //   Beat 6 (350..482): Zoom IN -> Swipe UP #2 (Work Studio -> Media Hub) -> Zoom OUT (462..544)
+  //   Beat 7 (560..754): Zoom IN -> Swipe DOWN #1 (Media Hub -> Work Studio) -> Swipe DOWN #2 (Work Studio -> Personal)
+  //   Beat 8 (756..900): Zoom OUT to show Personal restored
   const zoomIn1 = spring({ frame: frame - 48, fps, config: { damping: 24, stiffness: 110 } })
-  const zoomOut1 = spring({ frame: frame - 216, fps, config: { damping: 24, stiffness: 100 } })
-  const zoomIn2 = spring({ frame: frame - 312, fps, config: { damping: 24, stiffness: 110 } })
-  const zoomOut2 = spring({ frame: frame - 426, fps, config: { damping: 24, stiffness: 100 } })
-  const zoomIn3 = spring({ frame: frame - 522, fps, config: { damping: 24, stiffness: 110 } })
-  const zoomOut3 = spring({ frame: frame - 714, fps, config: { damping: 24, stiffness: 100 } })
+  const zoomOut1 = spring({ frame: frame - 254, fps, config: { damping: 24, stiffness: 100 } })
+  const zoomIn2 = spring({ frame: frame - 350, fps, config: { damping: 24, stiffness: 110 } })
+  const zoomOut2 = spring({ frame: frame - 462, fps, config: { damping: 24, stiffness: 100 } })
+  const zoomIn3 = spring({ frame: frame - 560, fps, config: { damping: 24, stiffness: 110 } })
+  const zoomOut3 = spring({ frame: frame - 756, fps, config: { damping: 24, stiffness: 100 } })
 
   const zoomFactor =
     (zoomIn1 - zoomOut1) + (zoomIn2 - zoomOut2) + (zoomIn3 - zoomOut3)
@@ -363,127 +349,134 @@ export const TelegramSwipeShowcase: React.FC<ShowcaseProps> = ({ dark }) => {
 
   // Smooth intro / outro subtle 3D studio tilt only when zoomed out; strictly flat 2D when zoomed in
   const introTiltY = interpolate(frame, [0, 42], [-5.5, 0], { ...clamp, easing: smooth })
-  const outroTiltY = interpolate(frame, [765, 840], [0, 4.5], { ...clamp, easing: smooth })
+  const outroTiltY = interpolate(frame, [815, 900], [0, 4.5], { ...clamp, easing: smooth })
   const introTiltX = interpolate(frame, [0, 42], [2.5, 0], { ...clamp, easing: smooth })
   const activeTiltY = (introTiltY + outroTiltY) * (1 - clampedZoom)
   const activeTiltX = introTiltX * (1 - clampedZoom)
 
   const activeZoom = interpolate(clampedZoom, [0, 1], [BASE_ZOOM, TARGET_ZOOM])
   const cameraTranslateY = interpolate(clampedZoom, [0, 1], [0, -1095])
-  const cameraTranslateX = interpolate(clampedZoom, [0, 1], [0, -42])
+  // Dead-center (X = 0) while focusing on Title Hide (frames 0..180), then gently frame Profile switcher
+  const panFocus = interpolate(frame, [180, 206], [0, 1], { ...clamp, easing: smooth })
+  const cameraTranslateX = interpolate(clampedZoom, [0, 1], [0, -28 * panFocus])
 
-  // 2. Nav titles hide ONLY AFTER camera has zoomed into the navigation bar (frames 104..140)
-  const labelProgress = interpolate(frame, [104, 140], [1, 0], { ...clamp, easing: smooth })
+  // 2. Nav titles hide ONLY AFTER camera has centered on the navigation bar (frames 118..158)
+  const labelProgress = interpolate(frame, [118, 158], [1, 0], { ...clamp, easing: smooth })
 
   // 3. Continuous Account Tumbler Position (0 = Personal, 1 = Work Studio, 2 = Media Hub)
   // Zero jumps, zero wrong-avatar flash!
-  const stepUp1 = interpolate(frame, [172, 202], [0, 1], { ...clamp, easing: smooth })
-  const stepUp2 = interpolate(frame, [384, 414], [0, 1], { ...clamp, easing: smooth })
-  const stepDown1 = interpolate(frame, [590, 620], [0, 1], { ...clamp, easing: smooth })
-  const stepDown2 = interpolate(frame, [654, 684], [0, 1], { ...clamp, easing: smooth })
+  const stepUp1 = interpolate(frame, [206, 236], [0, 1], { ...clamp, easing: smooth })
+  const stepUp2 = interpolate(frame, [416, 446], [0, 1], { ...clamp, easing: smooth })
+  const stepDown1 = interpolate(frame, [626, 656], [0, 1], { ...clamp, easing: smooth })
+  const stepDown2 = interpolate(frame, [692, 722], [0, 1], { ...clamp, easing: smooth })
 
   const tumblerPos = stepUp1 + stepUp2 - stepDown1 - stepDown2
   const accountIndex = Math.max(0, Math.min(ACCOUNTS.length - 1, Math.round(tumblerPos)))
   const currentAccount = ACCOUNTS[accountIndex]
   const isActivelySwiping =
     Math.abs(tumblerPos - Math.round(tumblerPos)) > 0.015 ||
-    (frame >= 166 && frame <= 206) ||
-    (frame >= 378 && frame <= 418) ||
-    (frame >= 584 && frame <= 690)
+    (frame >= 200 && frame <= 242) ||
+    (frame >= 410 && frame <= 450) ||
+    (frame >= 620 && frame <= 726)
 
   // Screen cross-slide transitions aligned with tumbler crossing 0.5 / 1.5
-  const s0Out = interpolate(frame, [186, 206], [1, 0], { ...clamp, easing: smooth })
-  const s1In1 = interpolate(frame, [186, 206], [0, 1], { ...clamp, easing: smooth })
-  const s1Out1 = interpolate(frame, [398, 418], [1, 0], { ...clamp, easing: smooth })
-  const s2In = interpolate(frame, [398, 418], [0, 1], { ...clamp, easing: smooth })
-  const s2Out = interpolate(frame, [604, 624], [1, 0], { ...clamp, easing: smooth })
-  const s1In2 = interpolate(frame, [604, 624], [0, 1], { ...clamp, easing: smooth })
-  const s1Out2 = interpolate(frame, [668, 688], [1, 0], { ...clamp, easing: smooth })
-  const s0InBack = interpolate(frame, [668, 688], [0, 1], { ...clamp, easing: smooth })
+  const s0Out = interpolate(frame, [220, 240], [1, 0], { ...clamp, easing: smooth })
+  const s1In1 = interpolate(frame, [220, 240], [0, 1], { ...clamp, easing: smooth })
+  const s1Out1 = interpolate(frame, [430, 450], [1, 0], { ...clamp, easing: smooth })
+  const s2In = interpolate(frame, [430, 450], [0, 1], { ...clamp, easing: smooth })
+  const s2Out = interpolate(frame, [640, 660], [1, 0], { ...clamp, easing: smooth })
+  const s1In2 = interpolate(frame, [640, 660], [0, 1], { ...clamp, easing: smooth })
+  const s1Out2 = interpolate(frame, [706, 726], [1, 0], { ...clamp, easing: smooth })
+  const s0InBack = interpolate(frame, [706, 726], [0, 1], { ...clamp, easing: smooth })
 
-  const acc0Opacity = frame < 206 ? s0Out : frame >= 668 ? s0InBack : 0
+  const acc0Opacity = frame < 240 ? s0Out : frame >= 706 ? s0InBack : 0
   const acc1Opacity =
-    frame >= 186 && frame < 418
+    frame >= 220 && frame < 450
       ? Math.min(s1In1, s1Out1)
-      : frame >= 604 && frame < 688
+      : frame >= 640 && frame < 726
         ? Math.min(s1In2, s1Out2)
         : 0
-  const acc2Opacity = frame >= 398 && frame < 624 ? Math.min(s2In, s2Out) : 0
+  const acc2Opacity = frame >= 430 && frame < 660 ? Math.min(s2In, s2Out) : 0
 
   const acc0Y =
-    frame < 206
-      ? interpolate(frame, [186, 206], [0, -18], { ...clamp, easing: smooth })
-      : interpolate(frame, [668, 688], [-22, 0], { ...clamp, easing: smooth })
+    frame < 240
+      ? interpolate(frame, [220, 240], [0, -18], { ...clamp, easing: smooth })
+      : interpolate(frame, [706, 726], [-22, 0], { ...clamp, easing: smooth })
   const acc1Y =
-    frame < 418
-      ? frame < 398
-        ? interpolate(frame, [186, 206], [22, 0], { ...clamp, easing: smooth })
-        : interpolate(frame, [398, 418], [0, -18], { ...clamp, easing: smooth })
-      : frame < 668
-        ? interpolate(frame, [604, 624], [-22, 0], { ...clamp, easing: smooth })
-        : interpolate(frame, [668, 688], [0, 18], { ...clamp, easing: smooth })
+    frame < 450
+      ? frame < 430
+        ? interpolate(frame, [220, 240], [22, 0], { ...clamp, easing: smooth })
+        : interpolate(frame, [430, 450], [0, -18], { ...clamp, easing: smooth })
+      : frame < 706
+        ? interpolate(frame, [640, 660], [-22, 0], { ...clamp, easing: smooth })
+        : interpolate(frame, [706, 726], [0, 18], { ...clamp, easing: smooth })
   const acc2Y =
-    frame < 604
-      ? interpolate(frame, [398, 418], [22, 0], { ...clamp, easing: smooth })
-      : interpolate(frame, [604, 624], [0, 18], { ...clamp, easing: smooth })
+    frame < 640
+      ? interpolate(frame, [430, 450], [22, 0], { ...clamp, easing: smooth })
+      : interpolate(frame, [640, 660], [0, 18], { ...clamp, easing: smooth })
 
   // 4. Touch Cursor presence, pressing & movement (matches exact swipe strokes)
-  const avatarX = 299
+  const avatarX = 291
   const avatarY = 710
 
-  const cFade1 = interpolate(frame, [148, 160, 206, 218], [0, 0.85, 0.85, 0], clamp)
-  const cFade2 = interpolate(frame, [360, 372, 418, 430], [0, 0.85, 0.85, 0], clamp)
-  const cFade3 = interpolate(frame, [566, 578, 690, 704], [0, 0.85, 0.85, 0], clamp)
+  const cFade1 = interpolate(frame, [182, 194, 248, 260], [0, 0.85, 0.85, 0], clamp)
+  const cFade2 = interpolate(frame, [392, 404, 452, 464], [0, 0.85, 0.85, 0], clamp)
+  const cFade3 = interpolate(frame, [602, 614, 728, 742], [0, 0.85, 0.85, 0], clamp)
   const cursorOpacity = Math.max(cFade1, cFade2, cFade3)
 
-  const cursorPress =
-    (frame >= 166 && frame <= 204) ||
-    (frame >= 378 && frame <= 416) ||
-    (frame >= 584 && frame <= 622) ||
-    (frame >= 648 && frame <= 686)
+  const pressDepth = Math.max(
+    interpolate(frame, [198, 204, 236, 244], [0, 1, 1, 0], clamp),
+    interpolate(frame, [408, 414, 446, 454], [0, 1, 1, 0], clamp),
+    interpolate(frame, [618, 624, 656, 662], [0, 1, 1, 0], clamp),
+    interpolate(frame, [684, 690, 722, 728], [0, 1, 1, 0], clamp),
+  )
+  const cursorPress = pressDepth > 0.25
 
   let cursorOffsetX = 0
   let cursorOffsetY = 0
-  if (frame >= 148 && frame < 168) {
-    cursorOffsetX = interpolate(frame, [148, 166], [-40, 0], { ...clamp, easing: smooth })
-    cursorOffsetY = interpolate(frame, [148, 166], [-50, 0], { ...clamp, easing: smooth })
-  } else if (frame >= 172 && frame <= 218) {
-    cursorOffsetY = interpolate(frame, [172, 202], [0, -38], { ...clamp, easing: smooth })
-  } else if (frame >= 360 && frame < 380) {
-    cursorOffsetX = interpolate(frame, [360, 378], [-36, 0], { ...clamp, easing: smooth })
-    cursorOffsetY = interpolate(frame, [360, 378], [-48, 0], { ...clamp, easing: smooth })
-  } else if (frame >= 384 && frame <= 430) {
-    cursorOffsetY = interpolate(frame, [384, 414], [0, -38], { ...clamp, easing: smooth })
-  } else if (frame >= 566 && frame < 586) {
-    cursorOffsetX = interpolate(frame, [566, 584], [-36, 0], { ...clamp, easing: smooth })
-    cursorOffsetY = interpolate(frame, [566, 584], [-48, 0], { ...clamp, easing: smooth })
-  } else if (frame >= 590 && frame < 626) {
-    cursorOffsetY = interpolate(frame, [590, 620], [0, 38], { ...clamp, easing: smooth })
-  } else if (frame >= 626 && frame < 650) {
+  if (frame >= 182 && frame < 202) {
+    cursorOffsetX = interpolate(frame, [182, 200], [-40, 0], { ...clamp, easing: smooth })
+    cursorOffsetY = interpolate(frame, [182, 200], [-50, 0], { ...clamp, easing: smooth })
+  } else if (frame >= 202 && frame <= 260) {
+    cursorOffsetY = interpolate(frame, [206, 236], [0, -38], { ...clamp, easing: smooth })
+  } else if (frame >= 392 && frame < 412) {
+    cursorOffsetX = interpolate(frame, [392, 410], [-36, 0], { ...clamp, easing: smooth })
+    cursorOffsetY = interpolate(frame, [392, 410], [-48, 0], { ...clamp, easing: smooth })
+  } else if (frame >= 412 && frame <= 464) {
+    cursorOffsetY = interpolate(frame, [416, 446], [0, -38], { ...clamp, easing: smooth })
+  } else if (frame >= 602 && frame < 622) {
+    cursorOffsetX = interpolate(frame, [602, 620], [-36, 0], { ...clamp, easing: smooth })
+    cursorOffsetY = interpolate(frame, [602, 620], [-48, 0], { ...clamp, easing: smooth })
+  } else if (frame >= 622 && frame < 662) {
+    cursorOffsetY = interpolate(frame, [626, 656], [0, 38], { ...clamp, easing: smooth })
+  } else if (frame >= 662 && frame < 684) {
     // Lift cursor smoothly back onto avatar center before 2nd downward swipe
-    cursorOffsetY = interpolate(frame, [626, 646], [38, 0], { ...clamp, easing: smooth })
-  } else if (frame >= 654 && frame <= 704) {
-    cursorOffsetY = interpolate(frame, [654, 684], [0, 38], { ...clamp, easing: smooth })
+    cursorOffsetY = interpolate(frame, [662, 682], [38, 0], { ...clamp, easing: smooth })
+  } else if (frame >= 684 && frame <= 742) {
+    cursorOffsetY = interpolate(frame, [692, 722], [0, 38], { ...clamp, easing: smooth })
   }
 
   // 5. Floating Account Preview Pill visibility
-  const pillAlpha1 = interpolate(frame, [170, 180, 232, 248], [0, 1, 1, 0], clamp)
-  const pillAlpha2 = interpolate(frame, [382, 392, 444, 460], [0, 1, 1, 0], clamp)
-  const pillAlpha3 = interpolate(frame, [588, 598, 706, 722], [0, 1, 1, 0], clamp)
+  const pillAlpha1 = interpolate(frame, [204, 214, 260, 274], [0, 1, 1, 0], clamp)
+  const pillAlpha2 = interpolate(frame, [414, 424, 470, 484], [0, 1, 1, 0], clamp)
+  const pillAlpha3 = interpolate(frame, [624, 634, 742, 756], [0, 1, 1, 0], clamp)
   const previewPillOpacity = Math.max(pillAlpha1, pillAlpha2, pillAlpha3)
 
-  // Nav sizing interpolated from labelProgress (1 = Old labeled 62px, 0 = New icon-only 54px)
-  const pillHeight = interpolate(labelProgress, [0, 1], [54, 62])
-  const iconSize = interpolate(labelProgress, [0, 1], [25, 20])
-  const chatsIconSize = interpolate(labelProgress, [0, 1], [26, 21])
-  const avatarSize = interpolate(labelProgress, [0, 1], [31, 23])
+  // Nav sizing interpolated from labelProgress (1 = Default titled 60px, 0 = Icon-only 52px)
+  const pillHeight = interpolate(labelProgress, [0, 1], [52, 60])
+  const iconBoxSize = interpolate(labelProgress, [0, 1], [30, 24])
+  const chatsIconSize = interpolate(labelProgress, [0, 1], [30, 24])
+  const contactsIconSize = interpolate(labelProgress, [0, 1], [30, 24])
+  const settingsIconSize = interpolate(labelProgress, [0, 1], [29, 23])
+  const ringSize = interpolate(labelProgress, [0, 1], [36, 24])
+  const avatarSize = interpolate(labelProgress, [0, 1], [28, 18])
 
   const activeGreen = dark ? '#34D06E' : '#1BA854'
   const inactiveInk = dark ? '#A4ABB3' : '#4E555E'
 
   // Subtle background drift
-  const bgShiftX = interpolate(frame, [0, 840], [-20, 20], clamp)
-  const bgShiftY = interpolate(frame, [0, 840], [-14, 14], clamp)
+  const bgShiftX = interpolate(frame, [0, 900], [-20, 20], clamp)
+  const bgShiftY = interpolate(frame, [0, 900], [-14, 14], clamp)
 
   return (
     <AbsoluteFill
@@ -697,13 +690,13 @@ export const TelegramSwipeShowcase: React.FC<ShowcaseProps> = ({ dark }) => {
                     }}
                   />
 
-                  <div style={{ position: 'relative', padding: '4px 14px 18px' }}>
+                  <div style={{ position: 'relative', padding: '4px 26px 18px' }}>
                     {/* Floating Account Preview Pill */}
                     {previewPillOpacity > 0.01 && (
                       <div
                         style={{
                           position: 'absolute',
-                          right: 76,
+                          right: 84,
                           bottom: 'calc(100% + 6px)',
                           display: 'flex',
                           alignItems: 'center',
@@ -777,11 +770,11 @@ export const TelegramSwipeShowcase: React.FC<ShowcaseProps> = ({ dark }) => {
                         position: 'relative',
                         width: '100%',
                         height: pillHeight,
-                        borderRadius: 32,
+                        borderRadius: 9999,
                         display: 'grid',
                         gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
                         alignItems: 'center',
-                        padding: '0 6px',
+                        padding: '0 3px',
                         backdropFilter: 'blur(22px)',
                         backgroundColor: dark ? 'rgba(29,32,36,0.88)' : 'rgba(255,255,255,0.88)',
                         border: dark ? '1px solid rgba(255,255,255,0.09)' : '1px solid rgba(0,0,0,0.05)',
@@ -794,7 +787,7 @@ export const TelegramSwipeShowcase: React.FC<ShowcaseProps> = ({ dark }) => {
                       <div
                         style={{
                           position: 'relative',
-                          height: 42,
+                          height: '100%',
                           display: 'flex',
                           flexDirection: 'column',
                           alignItems: 'center',
@@ -804,16 +797,16 @@ export const TelegramSwipeShowcase: React.FC<ShowcaseProps> = ({ dark }) => {
                         <div
                           style={{
                             position: 'absolute',
-                            left: 3,
-                            right: 3,
-                            top: -5 * labelProgress,
-                            bottom: -5 * labelProgress,
-                            borderRadius: 24,
+                            left: 0,
+                            right: 0,
+                            top: 3,
+                            bottom: 3,
+                            borderRadius: 9999,
                             backgroundColor: dark ? '#1F3A2B' : '#DCF3E6',
                           }}
                         />
-                        <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                          <div style={{ position: 'relative', display: 'flex' }}>
+                        <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                          <div style={{ position: 'relative', height: iconBoxSize, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <svg
                               viewBox="0 0 24 24"
                               width={chatsIconSize}
@@ -887,11 +880,13 @@ export const TelegramSwipeShowcase: React.FC<ShowcaseProps> = ({ dark }) => {
 
                       {/* Tab 2: Contacts */}
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                        <svg viewBox="0 0 24 24" width={iconSize} height={iconSize} fill="none" stroke={inactiveInk} strokeWidth="1.9">
-                          <circle cx="12" cy="12" r="8.6" />
-                          <circle cx="12" cy="9.7" r="2.7" />
-                          <path d="M7.2 17.8c1.1-2.1 2.8-3.1 4.8-3.1s3.7 1 4.8 3.1" strokeLinecap="round" />
-                        </svg>
+                        <div style={{ height: iconBoxSize, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <svg viewBox="0 0 24 24" width={contactsIconSize} height={contactsIconSize} fill="none" stroke={inactiveInk} strokeWidth="1.9">
+                            <circle cx="12" cy="12" r="9.0" />
+                            <circle cx="12" cy="9.6" r="2.75" />
+                            <path d="M7.0 18.0c1.15-2.15 2.9-3.2 5.0-3.2s3.85 1.05 5.0 3.2" strokeLinecap="round" />
+                          </svg>
+                        </div>
                         {labelProgress > 0.02 && (
                           <span style={{ fontSize: 10.5, fontWeight: 500, lineHeight: 1, marginTop: 2 * labelProgress, height: 11 * labelProgress, opacity: labelProgress, overflow: 'hidden', color: inactiveInk }}>
                             Contacts
@@ -901,10 +896,12 @@ export const TelegramSwipeShowcase: React.FC<ShowcaseProps> = ({ dark }) => {
 
                       {/* Tab 3: Settings */}
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                        <svg viewBox="0 0 24 24" width={iconSize} height={iconSize} fill="none" stroke={inactiveInk} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-                          <circle cx="12" cy="12" r="3" />
-                        </svg>
+                        <div style={{ height: iconBoxSize, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          <svg viewBox="0 0 24 24" width={settingsIconSize} height={settingsIconSize} fill="none" stroke={inactiveInk} strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                            <circle cx="12" cy="12" r="3" />
+                          </svg>
+                        </div>
                         {labelProgress > 0.02 && (
                           <span style={{ fontSize: 10.5, fontWeight: 500, lineHeight: 1, marginTop: 2 * labelProgress, height: 11 * labelProgress, opacity: labelProgress, overflow: 'hidden', color: inactiveInk }}>
                             Settings
@@ -917,26 +914,41 @@ export const TelegramSwipeShowcase: React.FC<ShowcaseProps> = ({ dark }) => {
                         <div
                           style={{
                             position: 'relative',
+                            width: ringSize,
+                            height: ringSize,
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            transform: `scale(${isActivelySwiping || cursorPress ? 1.15 : 1})`,
                           }}
                         >
-                          {/* Multi-account indicator ring */}
-                          <div
+                          {/* Concentric analytical SVG ring (zero scale jump & zero subpixel drift) */}
+                          <svg
+                            viewBox="0 0 38 38"
                             style={{
                               position: 'absolute',
-                              inset: -2.5,
-                              borderRadius: 9999,
-                              opacity: isActivelySwiping || cursorPress ? 1 : 0.7,
-                              background: `conic-gradient(from 180deg, ${currentAccount.accentHex}, #38bdf8, #f59e0b, ${currentAccount.accentHex})`,
-                              padding: 1.5,
-                              WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                              WebkitMaskComposite: 'xor',
-                              maskComposite: 'exclude',
+                              inset: 0,
+                              width: '100%',
+                              height: '100%',
+                              pointerEvents: 'none',
+                              opacity: 0.78 + 0.22 * pressDepth,
                             }}
-                          />
+                          >
+                            <defs>
+                              <linearGradient id="vProfileRingGrad" x1="15%" y1="5%" x2="85%" y2="95%">
+                                <stop offset="0%" stopColor="#38BDF8" />
+                                <stop offset="50%" stopColor={currentAccount.accentHex} />
+                                <stop offset="100%" stopColor="#F59E0B" />
+                              </linearGradient>
+                            </defs>
+                            <circle
+                              cx="19"
+                              cy="19"
+                              r="17.8"
+                              fill="none"
+                              stroke="url(#vProfileRingGrad)"
+                              strokeWidth="2.0"
+                            />
+                          </svg>
                           {/* Circular tumbler aperture: renders strictly continuous positions 0 -> 1 -> 2 -> 1 -> 0 */}
                           <div
                             style={{
@@ -977,7 +989,7 @@ export const TelegramSwipeShowcase: React.FC<ShowcaseProps> = ({ dark }) => {
                             <div
                               style={{
                                 position: 'absolute',
-                                right: -9,
+                                right: -7,
                                 display: 'flex',
                                 flexDirection: 'column',
                                 gap: 1.5,
@@ -1035,7 +1047,7 @@ export const TelegramSwipeShowcase: React.FC<ShowcaseProps> = ({ dark }) => {
                       top: avatarY + cursorOffsetY - 23,
                       zIndex: 40,
                       opacity: cursorOpacity,
-                      transform: `scale(${cursorPress ? 0.86 : 1})`,
+                      transform: `scale(${1 - 0.14 * pressDepth})`,
                       pointerEvents: 'none',
                     }}
                   >

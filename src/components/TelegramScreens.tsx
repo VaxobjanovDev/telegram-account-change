@@ -1,6 +1,6 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Camera, Check, Lock, MoreVertical, Palette, Bell, Search, Shield, Smartphone, UserPlus, VolumeX } from 'lucide-react'
+import { Camera, Check, Lock, MoreVertical, Palette, Bell, Search, Shield, Smartphone, UserPlus, VolumeX, X } from 'lucide-react'
 import { ACCOUNTS, ChatItem, TelegramAccount } from '../data/accounts'
 import { ChatAvatar } from './ChatAvatar'
 import { NavTab } from './FloatingNavBar'
@@ -137,6 +137,22 @@ export const TelegramScreens: React.FC<TelegramScreensProps> = ({
   onUserInteraction,
 }) => {
   const slideOffset = switchDirection === 'up' ? 22 : -22
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+
+  useEffect(() => {
+    setSearchOpen(false)
+    setSearchQuery('')
+  }, [account.id, activeTab])
+
+  const visibleChats =
+    searchOpen && searchQuery.trim()
+      ? account.chats.filter(
+          (c) =>
+            c.title.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
+            c.subtitle.toLowerCase().includes(searchQuery.trim().toLowerCase()),
+        )
+      : account.chats
 
   return (
     <div className="relative flex-1 min-h-0 overflow-hidden">
@@ -151,7 +167,7 @@ export const TelegramScreens: React.FC<TelegramScreensProps> = ({
         >
           {activeTab === 'chats' && (
             <>
-              {/* Top App Bar matching screenshot */}
+              {/* Top App Bar matching native Telegram */}
               <div className="flex items-center justify-between px-[16px] pt-[6px] pb-[8px] shrink-0">
                 <span
                   className={`tg-font text-[20px] font-bold tracking-[-0.02em] ${
@@ -160,36 +176,106 @@ export const TelegramScreens: React.FC<TelegramScreensProps> = ({
                 >
                   Telegram
                 </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onUserInteraction?.()
-                    onToggleDark()
-                  }}
-                  title="Toggle Light / Dark theme"
-                  className={`p-1 rounded-full transition-colors cursor-pointer ${
-                    dark ? 'text-neutral-200 hover:bg-white/10' : 'text-neutral-800 hover:bg-black/5'
-                  }`}
-                >
-                  <MoreVertical className="w-[18px] h-[18px]" />
-                </button>
-              </div>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onUserInteraction?.()
+                      setSearchOpen((v) => {
+                        if (v) setSearchQuery('')
+                        return !v
+                      })
+                    }}
+                    title="Search Chats"
+                    aria-label="Search Chats"
+                    className={`w-[32px] h-[32px] rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                      searchOpen
+                        ? dark
+                          ? 'bg-white/12 text-white'
+                          : 'bg-black/[0.07] text-[#121519]'
+                        : dark
+                          ? 'text-neutral-200 hover:bg-white/10'
+                          : 'text-neutral-800 hover:bg-black/5'
+                    }`}
+                  >
+                    <Search className="w-[18px] h-[18px]" strokeWidth={2} />
+                  </button>
 
-              {/* Search Bar */}
-              <div className="px-[14px] pb-[8px] shrink-0">
-                <div
-                  className={`h-[40px] rounded-full flex items-center gap-2.5 px-3.5 ${
-                    dark ? 'bg-[#222428] text-[#8E959E]' : 'bg-[#F2F3F5] text-[#7E858E]'
-                  }`}
-                >
-                  <Search className="w-[16px] h-[16px] shrink-0" strokeWidth={2} />
-                  <span className="tg-font text-[14px] font-normal">Search Chats</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onUserInteraction?.()
+                      onToggleDark()
+                    }}
+                    title="Toggle Light / Dark theme"
+                    className={`w-[30px] h-[32px] rounded-full flex items-center justify-center transition-colors cursor-pointer ${
+                      dark ? 'text-neutral-200 hover:bg-white/10' : 'text-neutral-800 hover:bg-black/5'
+                    }`}
+                  >
+                    <MoreVertical className="w-[18px] h-[18px]" />
+                  </button>
                 </div>
               </div>
 
+              {/* Expandable Search Bar (hidden by default like native Telegram) */}
+              <AnimatePresence initial={false}>
+                {searchOpen && (
+                  <motion.div
+                    key="chats-search-drawer"
+                    initial={{ opacity: 0, height: 0, marginBottom: 0 }}
+                    animate={{ opacity: 1, height: 'auto', marginBottom: 6 }}
+                    exit={{ opacity: 0, height: 0, marginBottom: 0 }}
+                    transition={{ duration: 0.18 }}
+                    className="px-[14px] shrink-0 overflow-hidden"
+                  >
+                    <div
+                      className={`h-[38px] rounded-full flex items-center gap-2 px-3.5 border ${
+                        dark
+                          ? 'bg-[#222428] border-white/[0.07] text-white'
+                          : 'bg-[#F2F3F5] border-black/[0.04] text-[#121519]'
+                      }`}
+                    >
+                      <Search
+                        className={`w-[15px] h-[15px] shrink-0 ${
+                          dark ? 'text-[#8E959E]' : 'text-[#7E858E]'
+                        }`}
+                        strokeWidth={2}
+                      />
+                      <input
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Search Chats"
+                        autoFocus
+                        className={`tg-font flex-1 min-w-0 bg-transparent text-[13.5px] outline-none ${
+                          dark
+                            ? 'text-white placeholder:text-[#8E959E]'
+                            : 'text-[#121519] placeholder:text-[#7E858E]'
+                        }`}
+                      />
+                      <button
+                        type="button"
+                        aria-label="Close search"
+                        onClick={() => {
+                          setSearchQuery('')
+                          setSearchOpen(false)
+                        }}
+                        className={`p-0.5 rounded-full cursor-pointer ${
+                          dark
+                            ? 'text-neutral-400 hover:bg-white/10'
+                            : 'text-neutral-500 hover:bg-black/5'
+                        }`}
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               {/* Scrollable Chats List */}
               <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-[86px]">
-                {account.chats.map((chat) => (
+                {visibleChats.map((chat) => (
                   <ChatRow key={chat.id} chat={chat} dark={dark} />
                 ))}
               </div>

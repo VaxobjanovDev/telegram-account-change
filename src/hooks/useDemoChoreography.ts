@@ -39,7 +39,7 @@ export function useDemoChoreography({
 }: UseDemoChoreographyOptions): DemoFrameState {
   const [frame, setFrame] = useState<DemoFrameState>({
     cursorVisible: false,
-    cursorX: 286,
+    cursorX: 279,
     cursorY: 679,
     cursorPressing: false,
     dragY: 0,
@@ -124,7 +124,7 @@ export function useDemoChoreography({
         triggerOnce('swipeDown2', () => callbacksRef.current.onSwitchAccount('down'))
       }
 
-      const avatarX = 286
+      const avatarX = 279
       const avatarY = 679
 
       let cursorVisible = false

@@ -8,7 +8,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="TelegramSwipeLight"
         component={TelegramSwipeShowcase}
-        durationInFrames={840}
+        durationInFrames={900}
         fps={60}
         width={1920}
         height={1920}
@@ -19,7 +19,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="TelegramSwipeDark"
         component={TelegramSwipeShowcase}
-        durationInFrames={840}
+        durationInFrames={900}
         fps={60}
         width={1920}
         height={1920}

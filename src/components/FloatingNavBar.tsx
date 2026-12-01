@@ -113,7 +113,7 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
   const inactiveInk = dark ? '#A4ABB3' : '#4E555E'
 
   return (
-    <div className="relative w-full px-[14px] pb-[18px] pt-1 select-none z-30">
+    <div className="relative w-full px-[24px] pb-[18px] pt-1 select-none z-30">
       {/* Floating Liquid Glass Account Preview Pill (Google-style feedback on swipe) */}
       <AnimatePresence>
         {(isSwiping || showRecentlySwitchedPill) && (
@@ -123,7 +123,7 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.92 }}
             transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-            className={`absolute right-[74px] bottom-[calc(100%+6px)] flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full pointer-events-none border backdrop-blur-2xl ${
+            className={`absolute right-[82px] bottom-[calc(100%+6px)] flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full pointer-events-none border backdrop-blur-2xl ${
               dark
                 ? 'bg-[#1D2025]/90 border-white/12 text-white shadow-[0_12px_32px_rgba(0,0,0,0.55)]'
                 : 'bg-white/92 border-black/[0.06] text-neutral-900 shadow-[0_12px_30px_rgba(0,0,0,0.14)]'
@@ -169,9 +169,9 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
       {/* Main Floating Pill Navigation Bar */}
       <motion.div
         initial={false}
-        animate={{ height: showLabels ? 62 : 54 }}
+        animate={{ height: showLabels ? 60 : 52 }}
         transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-        className={`relative w-full rounded-[32px] grid grid-cols-4 items-center px-[6px] backdrop-blur-2xl border ${
+        className={`relative w-full rounded-full grid grid-cols-4 items-center px-[3px] backdrop-blur-2xl border ${
           dark
             ? 'bg-[#1D2024]/88 border-white/[0.09] shadow-[0_10px_30px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.07)]'
             : 'bg-white/88 border-black/[0.05] shadow-[0_10px_30px_rgba(0,0,0,0.12),inset_0_1px_0_rgba(255,255,255,0.95)]'
@@ -184,23 +184,27 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
             onUserInteraction?.()
             onSelectTab('chats')
           }}
-          className="relative h-[42px] flex flex-col items-center justify-center rounded-[24px] cursor-pointer focus:outline-none"
+          className="relative h-full flex flex-col items-center justify-center rounded-full cursor-pointer focus:outline-none"
         >
           {activeTab === 'chats' && (
             <motion.div
               layoutId="tgNavActivePill"
               transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-              className={`absolute inset-x-[3px] ${
-                showLabels ? '-inset-y-[5px]' : 'inset-y-0'
-              } rounded-[24px] ${dark ? 'bg-[#1F3A2B]' : 'bg-[#DCF3E6]'}`}
+              className={`absolute inset-x-0 inset-y-[3px] rounded-full ${
+                dark ? 'bg-[#1F3A2B]' : 'bg-[#DCF3E6]'
+              }`}
             />
           )}
           <div className="relative z-10 flex flex-col items-center justify-center">
-            <div className="relative">
+            <div
+              className={`relative flex items-center justify-center transition-all duration-200 ${
+                showLabels ? 'h-[24px]' : 'h-[30px]'
+              }`}
+            >
               <svg
                 viewBox="0 0 24 24"
                 className={`transition-all duration-200 ${
-                  showLabels ? 'w-[21px] h-[21px]' : 'w-[26px] h-[26px]'
+                  showLabels ? 'w-[24px] h-[24px]' : 'w-[30px] h-[30px]'
                 }`}
                 style={{ color: activeTab === 'chats' ? activeGreen : inactiveInk }}
               >
@@ -271,32 +275,38 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
             onUserInteraction?.()
             onSelectTab('contacts')
           }}
-          className="relative h-[42px] flex flex-col items-center justify-center rounded-[24px] cursor-pointer focus:outline-none"
+          className="relative h-full flex flex-col items-center justify-center rounded-full cursor-pointer focus:outline-none"
         >
           {activeTab === 'contacts' && (
             <motion.div
               layoutId="tgNavActivePill"
               transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-              className={`absolute inset-x-[3px] ${
-                showLabels ? '-inset-y-[5px]' : 'inset-y-0'
-              } rounded-[24px] ${dark ? 'bg-[#1F3A2B]' : 'bg-[#DCF3E6]'}`}
+              className={`absolute inset-x-0 inset-y-[3px] rounded-full ${
+                dark ? 'bg-[#1F3A2B]' : 'bg-[#DCF3E6]'
+              }`}
             />
           )}
           <div className="relative z-10 flex flex-col items-center justify-center">
-            <svg
-              viewBox="0 0 24 24"
-              className={`transition-all duration-200 ${
-                showLabels ? 'w-[20px] h-[20px]' : 'w-[25px] h-[25px]'
+            <div
+              className={`flex items-center justify-center transition-all duration-200 ${
+                showLabels ? 'h-[24px]' : 'h-[30px]'
               }`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              style={{ color: activeTab === 'contacts' ? activeGreen : inactiveInk }}
             >
-              <circle cx="12" cy="12" r="8.6" />
-              <circle cx="12" cy="9.7" r="2.7" />
-              <path d="M7.2 17.8c1.1-2.1 2.8-3.1 4.8-3.1s3.7 1 4.8 3.1" strokeLinecap="round" />
-            </svg>
+              <svg
+                viewBox="0 0 24 24"
+                className={`transition-all duration-200 ${
+                  showLabels ? 'w-[24px] h-[24px]' : 'w-[30px] h-[30px]'
+                }`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.9"
+                style={{ color: activeTab === 'contacts' ? activeGreen : inactiveInk }}
+              >
+                <circle cx="12" cy="12" r="9.0" />
+                <circle cx="12" cy="9.6" r="2.75" />
+                <path d="M7.0 18.0c1.15-2.15 2.9-3.2 5.0-3.2s3.85 1.05 5.0 3.2" strokeLinecap="round" />
+              </svg>
+            </div>
             <AnimatePresence initial={false}>
               {showLabels && (
                 <motion.span
@@ -321,33 +331,39 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
             onUserInteraction?.()
             onSelectTab('settings')
           }}
-          className="relative h-[42px] flex flex-col items-center justify-center rounded-[24px] cursor-pointer focus:outline-none"
+          className="relative h-full flex flex-col items-center justify-center rounded-full cursor-pointer focus:outline-none"
         >
           {activeTab === 'settings' && (
             <motion.div
               layoutId="tgNavActivePill"
               transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-              className={`absolute inset-x-[3px] ${
-                showLabels ? '-inset-y-[5px]' : 'inset-y-0'
-              } rounded-[24px] ${dark ? 'bg-[#1F3A2B]' : 'bg-[#DCF3E6]'}`}
+              className={`absolute inset-x-0 inset-y-[3px] rounded-full ${
+                dark ? 'bg-[#1F3A2B]' : 'bg-[#DCF3E6]'
+              }`}
             />
           )}
           <div className="relative z-10 flex flex-col items-center justify-center">
-            <svg
-              viewBox="0 0 24 24"
-              className={`transition-all duration-200 ${
-                showLabels ? 'w-[20px] h-[20px]' : 'w-[25px] h-[25px]'
+            <div
+              className={`flex items-center justify-center transition-all duration-200 ${
+                showLabels ? 'h-[24px]' : 'h-[30px]'
               }`}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.85"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              style={{ color: activeTab === 'settings' ? activeGreen : inactiveInk }}
             >
-              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
+              <svg
+                viewBox="0 0 24 24"
+                className={`transition-all duration-200 ${
+                  showLabels ? 'w-[23px] h-[23px]' : 'w-[29px] h-[29px]'
+                }`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.85"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                style={{ color: activeTab === 'settings' ? activeGreen : inactiveInk }}
+              >
+                <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </div>
             <AnimatePresence initial={false}>
               {showLabels && (
                 <motion.span
@@ -373,47 +389,55 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
           onPointerCancel={finishAvatarPointer}
           onWheel={handleAvatarWheel}
           title="Swipe up or down to switch Telegram account"
-          className="relative h-[42px] flex flex-col items-center justify-center rounded-[24px] cursor-ns-resize touch-none select-none"
+          className="relative h-full flex flex-col items-center justify-center rounded-full cursor-ns-resize touch-none select-none"
         >
           {activeTab === 'profile' && (
             <motion.div
               layoutId="tgNavActivePill"
               transition={{ type: 'spring', stiffness: 450, damping: 34 }}
-              className={`absolute inset-x-[3px] ${
-                showLabels ? '-inset-y-[5px]' : 'inset-y-0'
-              } rounded-[24px] ${dark ? 'bg-[#1F3A2B]' : 'bg-[#DCF3E6]'}`}
+              className={`absolute inset-x-0 inset-y-[3px] rounded-full ${
+                dark ? 'bg-[#1F3A2B]' : 'bg-[#DCF3E6]'
+              }`}
             />
           )}
 
           <div className="relative z-10 flex flex-col items-center justify-center">
-            {/* Subtle multi-account ring aura + 3D vertical roller aperture */}
-            <motion.div
-              animate={{
-                scale: isSwiping ? 1.15 : 1,
-                y: clampedDrag * 0.12,
+            {/* Subtle multi-account SVG ring aura + steady vertical roller aperture */}
+            <div
+              style={{
+                width: showLabels ? 24 : 36,
+                height: showLabels ? 24 : 36,
               }}
-              transition={{ type: 'spring', stiffness: 500, damping: 28 }}
-              className="relative flex items-center justify-center"
+              className="relative flex items-center justify-center transition-all duration-200"
             >
-              {/* Delicate Google-inspired multi-account outer indicator ring */}
-              <div
-                className={`absolute -inset-[2.5px] rounded-full transition-opacity duration-200 ${
-                  isSwiping ? 'opacity-100' : 'opacity-65'
+              {/* Crisp analytical vector ring — zero subpixel mask drift */}
+              <svg
+                viewBox="0 0 38 38"
+                className={`pointer-events-none absolute inset-0 w-full h-full transition-opacity duration-200 ${
+                  isSwiping ? 'opacity-100' : 'opacity-78'
                 }`}
-                style={{
-                  background: `conic-gradient(from 180deg, ${currentAccount.accentHex}, #38bdf8, #f59e0b, ${currentAccount.accentHex})`,
-                  padding: '1.5px',
-                  WebkitMask:
-                    'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                  WebkitMaskComposite: 'xor',
-                  maskComposite: 'exclude',
-                }}
-              />
+              >
+                <defs>
+                  <linearGradient id="navProfileRingGrad" x1="15%" y1="5%" x2="85%" y2="95%">
+                    <stop offset="0%" stopColor="#38BDF8" />
+                    <stop offset="50%" stopColor={currentAccount.accentHex} />
+                    <stop offset="100%" stopColor="#F59E0B" />
+                  </linearGradient>
+                </defs>
+                <circle
+                  cx="19"
+                  cy="19"
+                  r="17.8"
+                  fill="none"
+                  stroke="url(#navProfileRingGrad)"
+                  strokeWidth="2.0"
+                />
+              </svg>
 
               {/* Circular clip window for vertical tumbler slide */}
               <div
                 className={`relative rounded-full overflow-hidden transition-all duration-200 ${
-                  showLabels ? 'w-[23px] h-[23px]' : 'w-[31px] h-[31px]'
+                  showLabels ? 'w-[18px] h-[18px]' : 'w-[28px] h-[28px]'
                 }`}
               >
                 {/* Previous Account (slides down from top when dragging down) */}
@@ -429,14 +453,13 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
                   >
                     <ChatAvatar
                       kind={prevAccount.avatar}
-                      size={showLabels ? 23 : 31}
+                      size={showLabels ? 18 : 28}
                     />
                   </div>
                 )}
 
                 {/* Current Active Account */}
                 <div
-                  key={currentAccount.id}
                   className="absolute inset-0 flex items-center justify-center"
                   style={{
                     transform: `translateY(${clampedDrag * 0.72}px) scale(${
@@ -447,7 +470,7 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
                 >
                   <ChatAvatar
                     kind={currentAccount.avatar}
-                    size={showLabels ? 23 : 31}
+                    size={showLabels ? 18 : 28}
                   />
                 </div>
 
@@ -464,7 +487,7 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
                   >
                     <ChatAvatar
                       kind={nextAccount.avatar}
-                      size={showLabels ? 23 : 31}
+                      size={showLabels ? 18 : 28}
                     />
                   </div>
                 )}
@@ -473,7 +496,7 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
               {/* Tiny vertical double-arrow cue beside avatar when idle & labels hidden */}
               {!showLabels && (
                 <div
-                  className={`absolute -right-[9px] flex flex-col items-center justify-center gap-[1px] pointer-events-none transition-opacity ${
+                  className={`absolute -right-[7px] flex flex-col items-center justify-center gap-[1px] pointer-events-none transition-opacity ${
                     isSwiping ? 'opacity-100' : 'opacity-45'
                   }`}
                 >
@@ -494,7 +517,7 @@ export const FloatingNavBar: React.FC<FloatingNavBarProps> = ({
                   />
                 </div>
               )}
-            </motion.div>
+            </div>
 
             <AnimatePresence initial={false}>
               {showLabels && (
